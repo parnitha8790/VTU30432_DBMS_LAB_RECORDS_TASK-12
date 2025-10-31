@@ -1,0 +1,93 @@
+CREATE TABLE Customer (
+    customer_id INT PRIMARY KEY AUTO_INCREMENT,
+    name VARCHAR(100),
+    email VARCHAR(100) UNIQUE,
+    phone VARCHAR(15),
+    address TEXT
+);
+
+(ii) Product Table
+
+CREATE TABLE Product (
+    product_id INT PRIMARY KEY AUTO_INCREMENT,
+    product_name VARCHAR(100),
+    category VARCHAR(50),
+    price DECIMAL(10,2),
+    stock INT
+);
+
+(iii) Cart Table
+
+CREATE TABLE Cart (
+    cart_id INT PRIMARY KEY AUTO_INCREMENT,
+    customer_id INT,
+    created_at DATETIME DEFAULT CURRENT_TIMESTAMP,
+    FOREIGN KEY (customer_id) REFERENCES Customer(customer_id)
+);
+(iv) Cart_Items Table
+
+CREATE TABLE Cart_Items (
+    cart_item_id INT PRIMARY KEY AUTO_INCREMENT,
+    cart_id INT,
+    product_id INT,
+    quantity INT,
+    FOREIGN KEY (cart_id) REFERENCES Cart(cart_id),
+    FOREIGN KEY (product_id) REFERENCES Product(product_id)
+);
+
+(v) Order Table
+
+CREATE TABLE Orders (
+    order_id INT PRIMARY KEY AUTO_INCREMENT,
+    customer_id INT,
+    order_date DATETIME DEFAULT CURRENT_TIMESTAMP,
+    total_amount DECIMAL(10,2),
+    FOREIGN KEY (customer_id) REFERENCES Customer(customer_id)
+);
+
+(vi) Order_Details Table
+
+CREATE TABLE Order_Details (
+    order_detail_id INT PRIMARY KEY AUTO_INCREMENT,
+    order_id INT,
+    product_id INT,
+    quantity INT,
+    FOREIGN KEY (order_id) REFERENCES Orders(order_id),
+    FOREIGN KEY (product_id) REFERENCES Product(product_id)
+);
+
+(vii) Payment Table
+
+CREATE TABLE Payment (
+    payment_id INT PRIMARY KEY AUTO_INCREMENT,
+    order_id INT,
+payment_date DATETIME DEFAULT CURRENT_TIMESTAMP,
+    payment_method VARCHAR(50),
+    amount DECIMAL(10,2),
+    FOREIGN KEY (order_id) REFERENCES Orders(order_id)
+);
+
+INSERT INTO Customer (name, email, phone, address)
+VALUES ('Riya Sharma', 'riya@gmail.com', '9876543210', 'Delhi, India');
+
+INSERT INTO Product (product_name, category, price, stock)
+VALUES ('Laptop', 'Electronics', 55000, 10),
+       ('Headphones', 'Electronics', 1500, 25),
+       ('Shoes', 'Fashion', 2500, 30);
+
+SELECT * FROM Product;
+
+SELECT c.name, o.order_id, o.total_amount, o.order_date
+FROM Customer c
+JOIN Orders o ON c.customer_id = o.customer_id;
+
+SELECT p.product_name, SUM(od.quantity) AS total_sold
+FROM Order_Details od
+JOIN Product p ON od.product_id = p.product_id
+GROUP BY p.product_name
+ORDER BY total_sold DESC
+LIMIT 3;
+
+SELECT SUM(total_amount) AS total_revenue FROM Orders;
+
+SELECT product_name, stock FROM Product WHERE stock < 5;
